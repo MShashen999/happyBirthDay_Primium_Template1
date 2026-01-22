@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise for You ❤️</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;600&display=swap');
+
+        :root {
+            --primary: #ff4d6d;
+            --bg: #fff0f3;
+            --text: #590d22;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* --- FLOATING HEARTS --- */
+        .heart-bg {
+            position: fixed;
+            color: rgba(255, 77, 109, 0.4);
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp 6s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        /* --- 1. MYSTERY BOX SECTION --- */
+        #intro-layer {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(-45deg, #ffccd5, #ff4d6d, #ff8fa3, #fff0f3);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .gift-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .gift-container:hover { transform: scale(1.1) rotate(5deg); }
+
+        .gift-box {
+            font-size: 6rem;
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.3));
+        }
+
+        .tap-text {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+        }
+
+        /* --- 2. MAIN SITE CONTENT --- */
+        #main-site { display: none; opacity: 0; width: 100%; position: relative; z-index: 1; }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            background: url('https://www.transparenttextures.com/patterns/hearts.png');
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 5rem;
+            color: var(--primary);
+            margin: 0;
+            line-height: 1.2;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+        }
+
+        .hero p { font-size: 1.2rem; margin-top: 10px; opacity: 0.8; }
+
+        /* --- GALLERY GRID --- */
+        .gallery-section { padding: 80px 20px; text-align: center; }
+        
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .masonry-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 3.5rem; }
+            .hero p { font-size: 1rem; }
+            
+            /* Responsive Fix for Message Card */
+            .glass-card { 
+                padding: 30px 20px !important;
+                width: 90% !important;
+            }
+            .glass-card p { font-size: 1.2rem !important; }
+            .message-section { padding: 60px 10px; }
+            
+            .final-msg { font-size: 3.5rem; }
+        }
+
+        .memory-card {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.2);
+            transition: transform 0.3s;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .memory-card:hover { transform: translateY(-10px) scale(1.02); z-index: 2; }
+        
+        .memory-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* --- MESSAGE & AUDIO --- */
+        .message-section {
+            background: white;
+            padding: 80px 20px;
+            text-align: center;
+            border-radius: 50px 50px 0 0;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.05);
+            opacity: 0;
+            transform: translateY(50px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .glass-card {
+            background: rgba(255, 77, 109, 0.05); /* Light Pink Tint */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 77, 109, 0.2);
+            padding: 50px;
+            max-width: 700px;
+            width: 80%;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(255, 77, 109, 0.1);
+            text-align: center;
+            /* Animation starting state handled by GSAP */
+            opacity: 0; 
+            transform: rotate(10deg);
+        }
+
+        .glass-card p {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            line-height: 1.6;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .audio-player {
+            margin-top: 40px;
+            background: var(--bg);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .play-btn {
+            width: 50px; height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex; justify-content: center; align-items: center;
+            transition: 0.3s;
+            flex-shrink: 0;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+        }
+        
+        .play-btn:hover { transform: scale(1.1); }
+
+        /* --- VIDEO SECTION --- */
+        .video-section { 
+            padding: 80px 20px; 
+            text-align: center; 
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        .video-wrapper {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border: 5px solid white;
+            aspect-ratio: 16/9;
+        }
+        
+        iframe { width: 100%; height: 100%; }
+
+        /* --- CAKE INTERACTION --- */
+        .cake-section {
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+        }
+
+        .cake { font-size: 6rem; cursor: pointer; transition: 0.3s; }
+        .cake:hover { transform: scale(1.1); }
+        .candle-flame { display: inline-block; animation: flicker 0.1s infinite; }
+        
+        @keyframes flicker { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
+
+        /* --- GRAND FINALE --- */
+        #finale-overlay {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .final-msg {
+            font-family: 'Great Vibes', cursive;
+            font-size: 6rem;
+            color: #ff4d6d;
+            text-shadow: 0 0 20px #ff4d6d, 0 0 40px #ff0055;
+            text-align: center;
+            animation: heartbeat 1.5s infinite;
+            padding: 20px;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        footer { text-align: center; padding: 40px; opacity: 0.5; font-size: 0.8rem; }
+
+    </style>
+</head>
+<body>
+
+    <!-- FINAL SURPRISE LAYER -->
+    <div id="finale-overlay">
+        <div class="final-msg">I Love You! ❤️</div>
+        <p style="color:white; opacity:0.7; font-size:1.2rem; margin-top:20px;">You are my Universe.</p>
+    </div>
+
+    <!-- LAYER 1: The Mystery Box -->
+    <div id="intro-layer" onclick="unboxGift()">
+        <div class="gift-container">
+            <div class="gift-box">🎁</div>
+        </div>
+        <div class="tap-text">Tap to Open</div>
+    </div>
+
+    <!-- LAYER 2: The Main Website -->
+    <div id="main-site">
+        
+        <!-- HERO -->
+        <section class="hero">
+            <h1 id="title-anim">Happy Birthday<br>My Love! ❤️</h1>
+            <p id="subtitle-anim">Today is all about you...</p>
+            <i class="fa-solid fa-chevron-down" style="margin-top: 40px; animation: bounce 2s infinite;"></i>
+        </section>
+
+        <!-- GALLERY -->
+        <section class="gallery-section">
+            <h2 style="font-family: 'Great Vibes'; font-size: 3rem; margin-bottom: 30px; color: var(--primary);">Our Memories</h2>
+            <div class="masonry-grid">
+                <div class="memory-card"><img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=500&auto=format&fit=crop"></div>
+                <div class="memory-card"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&auto=format&fit=crop"></div>
+                <div class="memory-card"><img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=500&auto=format&fit=crop"></div>
+                <div class="memory-card"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop"></div>
+                <div class="memory-card"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&auto=format&fit=crop"></div>
+            </div>
+        </section>
+
+        <!-- PERSONAL MESSAGE & AUDIO -->
+        <section class="message-section">
+            <div class="glass-card">
+                <p>
+                    "May your life be filled with as much happiness as you give me. You are my sunshine, my joy, and my everything. Happy Birthday!"
+                </p>
+            </div>
+
+            <div class="audio-player">
+                <button class="play-btn" onclick="toggleAudio()"><i class="fa-solid fa-play" id="play-icon"></i></button>
+                <div style="text-align: left;">
+                    <strong style="display: block; font-size: 0.9rem;">A Voice Note for You 🎙️</strong>
+                    <span style="font-size: 0.7rem; opacity: 0.7;">Listen to my wish...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIDEO MOMENT -->
+        <section class="video-section">
+            <h2 style="font-family: 'Great Vibes'; font-size: 3rem; margin-bottom: 30px; color: var(--primary);">Special Moments</h2>
+            <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?si=ControlParams" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <!-- CAKE INTERACTION -->
+        <section class="cake-section">
+            <h2 style="font-family: 'Great Vibes'; font-size: 3rem; margin-bottom: 10px;">Make a Wish!</h2>
+            <p>Click the cake to blow the candles</p>
+            
+            <div class="cake" id="cake" onclick="blowCandles()">
+                🎂<span class="candle-flame">🔥</span>
+            </div>
+        </section>
+
+        <footer>
+            Created with Love by SYRO Greetings
+        </footer>
+
+    </div>
+
+    <!-- BACKGROUND MUSIC -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- 0. FLOATING HEARTS LOGIC ---
+        function createFloatingHearts() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-bg');
+                heart.innerHTML = Math.random() > 0.5 ? '❤️' : '💖'; 
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 7000);
+            }, 300);
+        }
+
+        window.onload = function() {
+            gsap.from(".gift-box", { y: -window.innerHeight / 2 - 100, scale: 0, rotation: 720, duration: 2, ease: "bounce.out" });
+            gsap.to(".tap-text", { opacity: 1, y: 0, duration: 1, delay: 1.5, ease: "power2.out", onComplete: () => {
+                gsap.to(".tap-text", { scale: 1.1, duration: 0.8, yoyo: true, repeat: -1 });
+            }});
+        };
+
+        // --- 1. UNBOXING LOGIC ---
+        function unboxGift() {
+            const music = document.getElementById('bg-music');
+            
+            // Audio Play Attempt with Catch Block
+            music.volume = 0.3;
+            const playPromise = music.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(_ => {
+                    // Playback started!
+                    isPlaying = true;
+                })
+                .catch(error => {
+                    // Auto-play was prevented
+                    console.log("Audio requires interaction: " + error);
+                    isPlaying = false;
+                });
+            }
+
+            createFloatingHearts();
+
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+
+            gsap.to("#intro-layer", { opacity: 0, duration: 1, onComplete: () => {
+                document.getElementById('intro-layer').style.display = 'none';
+                document.getElementById('main-site').style.display = 'block';
+                gsap.to("#main-site", { opacity: 1, duration: 1 });
+                const tl = gsap.timeline();
+                tl.from("#title-anim", { y: 50, opacity: 0, duration: 1.5, ease: "back.out(1.7)" })
+                  .from("#subtitle-anim", { y: 20, opacity: 0, duration: 1 }, "-=1");
+                initScrollAnimations();
+            }});
+        }
+
+        // --- 2. AUDIO PLAYER LOGIC & STOP MUSIC ---
+        let isPlaying = false; // Initially false until unboxed or clicked
+        const bgMusic = document.getElementById('bg-music');
+
+        function toggleAudio() {
+            const icon = document.getElementById('play-icon');
+            if(bgMusic.paused) {
+                bgMusic.play();
+                icon.className = "fa-solid fa-pause";
+                isPlaying = true;
+            } else {
+                bgMusic.pause();
+                icon.className = "fa-solid fa-play";
+                isPlaying = false;
+            }
+        }
+
+        // STOP MUSIC ON EXIT (Tab Switch)
+        document.addEventListener("visibilitychange", function() {
+            if (document.hidden) {
+                bgMusic.pause();
+            } else {
+                if(isPlaying) bgMusic.play();
+            }
+        });
+
+        // STOP MUSIC ON CLOSE
+        window.addEventListener("pagehide", function() {
+            bgMusic.pause();
+        });
+
+        // --- 3. CAKE LOGIC & GRAND FINALE ---
+        function blowCandles() {
+            const cake = document.getElementById('cake');
+            cake.innerHTML = "🎉"; 
+            gsap.to(cake, { scale: 1.5, duration: 0.5, yoyo: true, repeat: 1 });
+            
+            var duration = 5 * 1000;
+            var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 10, startVelocity: 30, spread: 360, origin: { x: Math.random(), y: Math.random() - 0.2 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+
+            setTimeout(() => {
+                const finale = document.getElementById('finale-overlay');
+                finale.style.display = 'flex';
+                gsap.to(finale, { opacity: 1, duration: 2 });
+            }, 1000);
+        }
+
+        // --- 4. SCROLL ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+        
+        function initScrollAnimations() {
+            gsap.to(".memory-card", { scrollTrigger: { trigger: ".gallery-section", start: "top 70%" }, y: 0, opacity: 1, duration: 1, stagger: 0.2, ease: "power3.out" });
+            gsap.to(".message-section", { scrollTrigger: { trigger: ".message-section", start: "top 80%" }, y: 0, opacity: 1, duration: 1, ease: "power2.out" });
+            
+            // Corrected animation target to .glass-card
+            gsap.to(".glass-card", { 
+                scrollTrigger: { trigger: ".message-section", start: "top 70%" }, 
+                rotation: 0, // Straighten up
+                opacity: 1, 
+                duration: 1.5, 
+                delay: 0.5, 
+                ease: "elastic.out(1, 0.3)" 
+            });
+
+            gsap.to(".video-section", { scrollTrigger: { trigger: ".video-section", start: "top 80%" }, y: 0, opacity: 1, duration: 1 });
+            gsap.to(".cake-section", { scrollTrigger: { trigger: ".cake-section", start: "top 75%" }, opacity: 1, duration: 1.5 });
+        }
+
+    </script>
+</body>
+</html>
